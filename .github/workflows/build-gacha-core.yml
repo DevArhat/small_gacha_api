@@ -1,0 +1,81 @@
+name: Build gacha_core Wheel
+
+on:
+  push:
+    tags:
+      - "gacha-core-v*"
+  pull_request:
+    paths:
+      - "rust/**"
+      - ".github/workflows/build-gacha-core.yml"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag to publish (leave empty to build/test only)"
+        required: false
+        default: "gacha-core-v0.1.0"
+        type: string
+
+jobs:
+  build-linux-wheel:
+    name: Build manylinux_2_28 x86_64 wheel
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path rust/Cargo.toml
+
+      - name: Build manylinux_2_28 abi3 wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: rust
+          target: x86_64
+          manylinux: 2_28
+          rust-toolchain: stable
+          args: --release --strip --compatibility manylinux_2_28 --out dist
+
+      - name: Verify wheel filename and smoke-test on Linux
+        run: |
+          ls -la rust/dist
+          WHEEL_PATH="rust/dist/gacha_core-0.1.0-cp39-abi3-manylinux_2_28_x86_64.whl"
+          if [ ! -f "$WHEEL_PATH" ]; then
+            echo "Expected wheel not found: $WHEEL_PATH"
+            exit 1
+          fi
+          python -m pip install --force-reinstall "$WHEEL_PATH"
+          python -c "import gacha_core; s1 = gacha_core.simulate('hsr', 0); s2 = gacha_core.v2_simulate('gen', 2); mc = gacha_core.run_monte_carlo('end', 5, 1000, True); print(s1['game'], s2['game'], mc['average'])"
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gacha_core-linux-x86_64
+          path: rust/dist/*.whl
+
+      - name: Publish wheel to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/gacha-core-v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ inputs.release_tag }}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" rust/dist/*.whl --clobber
+          else
+            gh release create "$TAG" rust/dist/*.whl --title "$TAG" --generate-notes
+          fi

@@ -1,0 +1,21 @@
+[package]
+name = "gacha_core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "gacha_core"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3", "pyo3/extension-module", "pyo3/abi3-py39"]
+
+[dependencies]
+pyo3 = { version = "0.30", optional = true }
+rand = "0.10"
+rayon = "1.12"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

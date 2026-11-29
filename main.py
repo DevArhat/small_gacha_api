@@ -3,6 +3,7 @@ import uvicorn
 from main_v2 import router as v2_router
 
 from simulator import GachaSimulator
+from simulator.engine import USING_RUST_ENGINE
 from simulator.games import GAMES_CONFIG
 from simulator.statistics import get_gacha_statistics
 from typing import Optional
@@ -25,6 +26,7 @@ def read_root():
     return {
         "title": "Gacha Simulator API",
         "description": "원신, 붕괴스타레일, 젠레스 존 제로, 명조, 엔드필드 가챠 시뮬레이터 API",
+        "engine": "rust" if USING_RUST_ENGINE else "python",
         "usage": "자세한 사용법은 github README 또는 /docs를 참고하세요.",
         "links": {
             "documentation": "/docs",

@@ -12,3 +12,4 @@ starlette==0.50.0
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 uvicorn==0.40.0
+gacha_core @ https://github.com/DevArhat/small_gacha_api/releases/download/gacha-core-v0.1.0/gacha_core-0.1.0-cp39-abi3-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64"

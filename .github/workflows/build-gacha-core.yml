@@ -45,7 +45,7 @@ jobs:
           target: x86_64
           manylinux: 2_28
           rust-toolchain: stable
-          args: --release --strip --compatibility manylinux_2_28 --out dist
+          args: --release --strip --out dist
 
       - name: Verify wheel filename and smoke-test on Linux
         run: |

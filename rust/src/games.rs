@@ -2,6 +2,7 @@ use rand::RngExt;
 
 use crate::models::{
     GameKind, LogMode, Logs, PullCounts, SimulationResult, finalize_endfield, finalize_standard,
+    finalize_with_pricing,
 };
 
 pub fn simulate_game<R: RngExt>(
@@ -17,6 +18,7 @@ pub fn simulate_game<R: RngExt>(
         GameKind::Wuwa => simulate_wuwa(game, target_rank, true, log_mode, rng),
         GameKind::WuwaRaw => simulate_wuwa(game, target_rank, false, log_mode, rng),
         GameKind::Endfield => simulate_endfield(game, target_rank, log_mode, rng),
+        GameKind::AzurPromilia => simulate_azur_promilia(game, target_rank, log_mode, rng),
     }
 }
 
@@ -598,6 +600,105 @@ fn simulate_endfield<R: RngExt>(
             star_4,
         },
         crumbs_total,
+        logs,
+    )
+}
+
+pub fn azur_5star_rate(current_pull: u32) -> f64 {
+    if current_pull <= 70 {
+        0.008
+    } else if current_pull <= 80 {
+        (8 + (current_pull - 70) * 20) as f64 / 1000.0
+    } else if current_pull <= 89 {
+        (208 + (current_pull - 80) * 80) as f64 / 1000.0
+    } else {
+        1.0
+    }
+}
+
+fn simulate_azur_promilia<R: RngExt>(
+    game: GameKind,
+    target_rank: i32,
+    log_mode: LogMode,
+    rng: &mut R,
+) -> SimulationResult {
+    const BASE_4STAR_RATE: f64 = 0.06;
+    const HARD_PITY_4STAR: u32 = 10;
+    const REFUND_COST_PER_PULL: u64 = 10;
+    const REFUND_5STAR_BASE: u64 = 20;
+    const REFUND_5STAR_OVERFLOW: u64 = 50;
+    const REFUND_4STAR_FULL_CONST: u64 = 10;
+    const REFUND_4STAR_WEAPON_DIFF: u64 = 5;
+    const WEAPON_4STAR_PROB: f64 = 0.25;
+
+    let rank = target_rank.clamp(0, 6) as u32;
+    let target_copies = rank + 1;
+
+    let mut raw_pulls = 0u32;
+    let mut pickup_5 = 0u32;
+    let mut star_4 = 0u32;
+    let mut weapon_3 = 0u32;
+    let mut crumbs_total = 0u64;
+
+    let mut pity_5 = 0u32;
+    let mut pity_4 = 0u32;
+    let mut logs = Logs::new(log_mode);
+
+    while pickup_5 < target_copies {
+        raw_pulls += 1;
+        pity_5 += 1;
+        pity_4 += 1;
+
+        let curr_random = rng.random::<f64>();
+        let rate_5 = azur_5star_rate(pity_5);
+
+        if curr_random < rate_5 {
+            pity_5 = 0;
+            pickup_5 += 1;
+            crumbs_total += if pickup_5 <= 7 {
+                REFUND_5STAR_BASE
+            } else {
+                REFUND_5STAR_OVERFLOW
+            };
+
+            match log_mode {
+                LogMode::V1 => logs.push_v1_target(
+                    format_v1_pickup("5★", raw_pulls, pickup_5, ""),
+                    raw_pulls.to_string(),
+                ),
+                LogMode::V2 => logs.push_v2_target(raw_pulls.to_string()),
+                LogMode::None => {}
+            }
+            continue;
+        }
+
+        if pity_4 >= HARD_PITY_4STAR || curr_random < BASE_4STAR_RATE {
+            star_4 += 1;
+            pity_4 = 0;
+            crumbs_total += REFUND_4STAR_FULL_CONST;
+            if rng.random::<f64>() < WEAPON_4STAR_PROB {
+                crumbs_total -= REFUND_4STAR_WEAPON_DIFF;
+            }
+            continue;
+        }
+
+        weapon_3 += 1;
+    }
+
+    finalize_with_pricing(
+        game,
+        rank,
+        raw_pulls,
+        PullCounts::FiveStar {
+            pickup_5,
+            other_5: 0,
+            star_4,
+            weapon_3,
+        },
+        crumbs_total,
+        REFUND_COST_PER_PULL,
+        93_000,
+        35.0,
         logs,
     )
 }

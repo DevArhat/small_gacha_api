@@ -30,6 +30,8 @@ def arrange_statistics(statistics: dict, game: str = 'all', target_rank: Optiona
             game_key = 'wuwa'
         elif game_name in ['end', 'endfield']:
             game_key = 'end'
+        elif game_name in ['azur_promilia', 'ap', 'azur', '아주르프로밀리아', '아주르']:
+            game_key = 'azur_promilia'
         else:
             game_key = 'hsr'
 

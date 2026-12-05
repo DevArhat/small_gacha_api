@@ -13,7 +13,20 @@ def verify_schemas_and_endpoints():
     rust_sim = GachaSimulator(use_rust=True)
     py_sim = GachaSimulator(use_rust=False)
 
-    games = ["gen", "hsr", "zzz", "wuwa", "wuwa_raw", "end", "unknown"]
+    games = [
+        "gen",
+        "hsr",
+        "zzz",
+        "wuwa",
+        "wuwa_raw",
+        "end",
+        "azur_promilia",
+        "ap",
+        "azur",
+        "아주르프로밀리아",
+        "아주르",
+        "unknown",
+    ]
     ranks = [-1, 0, 2, 6, 99]
 
     for game in games:
@@ -61,6 +74,8 @@ def verify_statistics_accuracy():
         ("wuwa", 6),
         ("end", 0),
         ("end", 5),
+        ("azur_promilia", 0),
+        ("azur_promilia", 6),
     ]
 
     v1_ref = get_gacha_statistics("all")
@@ -101,7 +116,7 @@ def run_benchmarks():
     print(f"\n=== Benchmark 1: Single Simulation ({n_single:,} calls, target_rank=6) ===")
     print(f"{'Game':10s} | {'Python (ms/call)':>16s} | {'Rust (ms/call)':>14s} | {'Speedup':>9s}")
     print("-" * 58)
-    for game in ["gen", "hsr", "zzz", "wuwa", "wuwa_raw", "end"]:
+    for game in ["gen", "hsr", "zzz", "wuwa", "wuwa_raw", "end", "azur_promilia"]:
         t0 = time.perf_counter()
         for _ in range(n_single):
             py_sim.simulate(game, 6)

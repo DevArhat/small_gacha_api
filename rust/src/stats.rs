@@ -126,6 +126,7 @@ pub fn generate_all_statistics(
         GameKind::StarRail,
         GameKind::Zenless,
         GameKind::Endfield,
+        GameKind::AzurPromilia,
     ];
 
     games
@@ -142,7 +143,7 @@ pub fn generate_all_statistics(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::PullCounts;
+    use crate::models::{Logs, PullCounts};
     use rand::SeedableRng;
 
     #[test]
@@ -153,6 +154,11 @@ mod tests {
         assert_eq!(GameKind::from_alias("wuwa"), GameKind::Wuwa);
         assert_eq!(GameKind::from_alias("wuwa_raw"), GameKind::WuwaRaw);
         assert_eq!(GameKind::from_alias("endfield"), GameKind::Endfield);
+        assert_eq!(GameKind::from_alias("azur_promilia"), GameKind::AzurPromilia);
+        assert_eq!(GameKind::from_alias("AP"), GameKind::AzurPromilia);
+        assert_eq!(GameKind::from_alias("azur"), GameKind::AzurPromilia);
+        assert_eq!(GameKind::from_alias("아주르프로밀리아"), GameKind::AzurPromilia);
+        assert_eq!(GameKind::from_alias("아주르"), GameKind::AzurPromilia);
         assert_eq!(GameKind::from_alias("unknown"), GameKind::StarRail);
     }
 
@@ -184,5 +190,88 @@ mod tests {
         let with_coral = run_monte_carlo(GameKind::Wuwa, 6, 5_000, true);
         let without_coral = run_monte_carlo(GameKind::Wuwa, 6, 5_000, false);
         assert!(with_coral.average.pulls < without_coral.average.pulls);
+    }
+
+    #[test]
+    fn azur_promilia_5star_rate_boundaries() {
+        use crate::games::azur_5star_rate;
+        let expected = [
+            (1, 0.008),
+            (70, 0.008),
+            (71, 0.028),
+            (80, 0.208),
+            (81, 0.288),
+            (89, 0.928),
+            (90, 1.0),
+        ];
+        for (pull, rate) in expected {
+            assert_eq!(azur_5star_rate(pull), rate, "pull={pull}");
+        }
+    }
+
+    #[test]
+    fn azur_promilia_invariants_and_convergence() {
+        let mut rng = SmallRng::seed_from_u64(2026);
+        for rank in 0..=6 {
+            let res_v1 = simulate_game(GameKind::AzurPromilia, rank, LogMode::V1, &mut rng);
+            assert_eq!(res_v1.target_rank, rank as u32);
+            assert!(res_v1.raw_pulls <= (rank as u32 + 1) * 90);
+            assert_eq!(
+                res_v1.raw_cost,
+                (res_v1.raw_pulls as f64 * (93_000.0 / 35.0)).ceil() as u64
+            );
+            assert_eq!(
+                res_v1.trucks_raw,
+                (res_v1.raw_pulls as f64 / 35.0).ceil() as u32
+            );
+            assert_eq!(res_v1.trucks_raw_cost, res_v1.trucks_raw as u64 * 93_000);
+            assert_eq!(
+                res_v1.trucks_after_exchange_cost,
+                res_v1.trucks_after_exchange as u64 * 93_000
+            );
+            match res_v1.pull_counts {
+                PullCounts::FiveStar {
+                    pickup_5, other_5, ..
+                } => {
+                    assert_eq!(pickup_5, rank as u32 + 1);
+                    assert_eq!(other_5, 0);
+                }
+                _ => panic!("expected FiveStar"),
+            }
+            match &res_v1.logs {
+                Logs::V1 { log, target } => {
+                    assert_eq!(log.len(), rank as usize + 1);
+                    assert_eq!(target.len(), rank as usize + 1);
+                }
+                _ => panic!("expected V1 logs"),
+            }
+
+            let res_v2 = simulate_game(GameKind::AzurPromilia, rank, LogMode::V2, &mut rng);
+            match &res_v2.logs {
+                Logs::V2 {
+                    target,
+                    other,
+                    total,
+                } => {
+                    assert!(other.is_empty());
+                    assert_eq!(target, total);
+                    assert_eq!(target.len(), rank as usize + 1);
+                }
+                _ => panic!("expected V2 logs"),
+            }
+        }
+
+        let mc = run_monte_carlo(GameKind::AzurPromilia, 0, 500_000, false);
+        assert!(
+            (mc.average.pulls - 58.27).abs() <= 0.2,
+            "avg pulls {} out of range",
+            mc.average.pulls
+        );
+        let eff_rate_pct = 100.0 / mc.average.pulls;
+        assert!(
+            (eff_rate_pct - 1.716).abs() <= 0.03,
+            "effective rate {}% out of range",
+            eff_rate_pct
+        );
     }
 }

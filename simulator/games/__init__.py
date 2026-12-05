@@ -4,6 +4,7 @@ from simulator.games.hoyoverse.zenless import ZenlessZoneZero
 from simulator.games.kurogames.wuwa import WutheringWaves
 from simulator.games.hypergryph.arknights import Arknights
 from simulator.games.hypergryph.endfield import Endfield
+from simulator.games.manjuu.azur_promilia import AzurPromilia
 
 
 GAMES_CONFIG = {
@@ -13,6 +14,7 @@ GAMES_CONFIG = {
     "명조": (WutheringWaves, ["wuwa", "wutheringwaves"]),
     "명조(돌파권 미교환)": (WutheringWaves, ["wuwa_raw", "wutheringwaves_raw"]),
     "엔드필드": (Endfield, ["end", "endfield"]),
+    "아주르 프로밀리아": (AzurPromilia, ["azur_promilia", "ap", "azur", "아주르프로밀리아", "아주르"]),
     # "명일방주": (Arknights, ["ark", "arknights"]),
 }
 

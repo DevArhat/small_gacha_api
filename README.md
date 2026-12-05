@@ -32,6 +32,7 @@ FastAPI 기반이라서 /docs 하면 swagger 문서를 볼 수 있음
 | 명조 | **wuwa**, wutheringwaves |
 | 엔필 | **end**, endfield |
 | 명조(깡) | wuwa_raw, wutheringwaves_raw |
+| 아주르 프로밀리아 | **azur_promilia**, ap, azur, 아주르프로밀리아, 아주르 |
 - - -
 
 
@@ -55,7 +56,7 @@ top1, 상위10%, 상위30%, 중간값, 평균, 상위70%, 상위90%, bottom1에 
 * 파라미터를 모두 비우면 모든 게임 모든 돌파에 대해 나옴 (전체 데이터)
 * game 파라미터만 있으면 해당 게임의 0~6(5) 돌파에 대해 나옴
 * target_rank 파라미터만 있으면 모든 게임의 해당 돌파에 대해 나옴 (6이면 엔필은 빠짐)
-* 게임별 키워드 = gen, hsr, zzz, wuwa, end
+* 게임별 키워드 = gen, hsr, zzz, wuwa, end, azur_promilia
 
 실제로 시뮬레이션 돌리면 기다리기 지루하니까<br>
 돌려본 결과를 json에 하드코딩해놨음

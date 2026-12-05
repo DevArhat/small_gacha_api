@@ -7,3 +7,5 @@ target/
 dist/
 *.pyd
 *.so
+*.md
+!README.md

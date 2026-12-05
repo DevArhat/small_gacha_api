@@ -6,6 +6,7 @@ pub enum GameKind {
     Wuwa,
     WuwaRaw,
     Endfield,
+    AzurPromilia,
 }
 
 impl GameKind {
@@ -19,6 +20,9 @@ impl GameKind {
             "wuwa" | "wutheringwaves" => Self::Wuwa,
             "wuwa_raw" | "wutheringwaves_raw" => Self::WuwaRaw,
             "end" | "endfield" => Self::Endfield,
+            "azur_promilia" | "ap" | "azur" | "아주르프로밀리아" | "아주르" => {
+                Self::AzurPromilia
+            }
             _ => Self::StarRail,
         }
     }
@@ -31,6 +35,7 @@ impl GameKind {
             Self::Wuwa => "명조",
             Self::WuwaRaw => "명조(돌파권 미교환)",
             Self::Endfield => "엔드필드",
+            Self::AzurPromilia => "아주르 프로밀리아",
         }
     }
 
@@ -41,6 +46,7 @@ impl GameKind {
             Self::Zenless => "zzz",
             Self::Wuwa | Self::WuwaRaw => "wuwa",
             Self::Endfield => "end",
+            Self::AzurPromilia => "azur_promilia",
         }
     }
 
@@ -153,28 +159,28 @@ pub struct SimulationResult {
     pub logs: Logs,
 }
 
-pub fn finalize_standard(
+pub fn finalize_with_pricing(
     game: GameKind,
     target_rank: u32,
     raw_pulls: u32,
     pull_counts: PullCounts,
     crumbs_total: u64,
     change_rate: u64,
+    cost_per_truck: u64,
+    pulls_per_truck: f64,
     logs: Logs,
 ) -> SimulationResult {
-    const COST_PER_TRUCK: u64 = 119_000;
-    const PULLS_PER_TRUCK: f64 = 50.5;
-    const COST_PER_PULL: f64 = COST_PER_TRUCK as f64 / PULLS_PER_TRUCK;
+    let cost_per_pull = cost_per_truck as f64 / pulls_per_truck;
 
     let payback_tickets = crumbs_total / change_rate;
-    let raw_cost = (raw_pulls as f64 * COST_PER_PULL).ceil() as u64;
+    let raw_cost = (raw_pulls as f64 * cost_per_pull).ceil() as u64;
     let after_exchange_pulls = (raw_pulls as i64 - payback_tickets as i64).max(1) as u32;
-    let after_exchange_cost = (after_exchange_pulls as f64 * COST_PER_PULL).ceil() as u64;
+    let after_exchange_cost = (after_exchange_pulls as f64 * cost_per_pull).ceil() as u64;
 
-    let trucks_raw = (raw_pulls as f64 / PULLS_PER_TRUCK).ceil() as u32;
-    let trucks_after_exchange = (after_exchange_pulls as f64 / PULLS_PER_TRUCK).ceil() as u32;
-    let trucks_raw_cost = trucks_raw as u64 * COST_PER_TRUCK;
-    let trucks_after_exchange_cost = trucks_after_exchange as u64 * COST_PER_TRUCK;
+    let trucks_raw = (raw_pulls as f64 / pulls_per_truck).ceil() as u32;
+    let trucks_after_exchange = (after_exchange_pulls as f64 / pulls_per_truck).ceil() as u32;
+    let trucks_raw_cost = trucks_raw as u64 * cost_per_truck;
+    let trucks_after_exchange_cost = trucks_after_exchange as u64 * cost_per_truck;
 
     SimulationResult {
         game: game.display_name(),
@@ -194,6 +200,28 @@ pub fn finalize_standard(
         crumbs_remaining: crumbs_total % change_rate,
         logs,
     }
+}
+
+pub fn finalize_standard(
+    game: GameKind,
+    target_rank: u32,
+    raw_pulls: u32,
+    pull_counts: PullCounts,
+    crumbs_total: u64,
+    change_rate: u64,
+    logs: Logs,
+) -> SimulationResult {
+    finalize_with_pricing(
+        game,
+        target_rank,
+        raw_pulls,
+        pull_counts,
+        crumbs_total,
+        change_rate,
+        119_000,
+        50.5,
+        logs,
+    )
 }
 
 pub fn finalize_endfield(

@@ -25,7 +25,7 @@ async def add_charset_middleware(request: Request, call_next):
 def read_root():
     return {
         "title": "Gacha Simulator API",
-        "description": "원신, 붕괴스타레일, 젠레스 존 제로, 명조, 엔드필드 가챠 시뮬레이터 API",
+        "description": "원신, 붕괴스타레일, 젠레스 존 제로, 명조, 엔드필드, 아주르 프로밀리아 가챠 시뮬레이터 API",
         "engine": "rust" if USING_RUST_ENGINE else "python",
         "usage": "자세한 사용법은 github README 또는 /docs를 참고하세요.",
         "links": {

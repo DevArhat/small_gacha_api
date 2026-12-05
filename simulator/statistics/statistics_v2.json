@@ -348,5 +348,77 @@
       "bottom_10": { "pulls": 315, "cost": 803250, "trucks": 6 },
       "min": { "pulls": 85, "cost": 216750, "trucks": 2 }
     }
+  },
+  "azur_promilia": {
+    "0": {
+      "max": { "pulls": 90, "cost": 217886, "trucks": 3 },
+      "top_10": { "pulls": 82, "cost": 191315, "trucks": 3 },
+      "top_30": { "pulls": 77, "cost": 180686, "trucks": 2 },
+      "median": { "pulls": 73, "cost": 170058, "trucks": 2 },
+      "average": { "pulls": 58.29, "cost": 134545.66, "trucks": 1.88 },
+      "bottom_30": { "pulls": 45, "cost": 103629, "trucks": 2 },
+      "bottom_10": { "pulls": 14, "cost": 29229, "trucks": 1 },
+      "min": { "pulls": 1, "cost": 2658, "trucks": 1 }
+    },
+    "1": {
+      "max": { "pulls": 176, "cost": 414515, "trucks": 5 },
+      "top_10": { "pulls": 159, "cost": 366686, "trucks": 4 },
+      "top_30": { "pulls": 149, "cost": 342772, "trucks": 4 },
+      "median": { "pulls": 120, "cost": 273686, "trucks": 3 },
+      "average": { "pulls": 116.54, "cost": 267287.01, "trucks": 3.32 },
+      "bottom_30": { "pulls": 95, "cost": 217886, "trucks": 3 },
+      "bottom_10": { "pulls": 67, "cost": 151458, "trucks": 2 },
+      "min": { "pulls": 2, "cost": 2658, "trucks": 1 }
+    },
+    "2": {
+      "max": { "pulls": 258, "cost": 605829, "trucks": 7 },
+      "top_10": { "pulls": 233, "cost": 539400, "trucks": 6 },
+      "top_30": { "pulls": 204, "cost": 467658, "trucks": 6 },
+      "median": { "pulls": 177, "cost": 403886, "trucks": 5 },
+      "average": { "pulls": 174.76, "cost": 399926.97, "trucks": 4.76 },
+      "bottom_30": { "pulls": 155, "cost": 353400, "trucks": 4 },
+      "bottom_10": { "pulls": 111, "cost": 247115, "trucks": 3 },
+      "min": { "pulls": 5, "cost": 2658, "trucks": 1 }
+    },
+    "3": {
+      "max": { "pulls": 339, "cost": 794486, "trucks": 9 },
+      "top_10": { "pulls": 304, "cost": 698829, "trucks": 8 },
+      "top_30": { "pulls": 263, "cost": 603172, "trucks": 7 },
+      "median": { "pulls": 238, "cost": 544715, "trucks": 6 },
+      "average": { "pulls": 233.07, "cost": 532779.84, "trucks": 6.20 },
+      "bottom_30": { "pulls": 207, "cost": 470315, "trucks": 6 },
+      "bottom_10": { "pulls": 163, "cost": 366686, "trucks": 4 },
+      "min": { "pulls": 13, "cost": 10629, "trucks": 1 }
+    },
+    "4": {
+      "max": { "pulls": 423, "cost": 985801, "trucks": 11 },
+      "top_10": { "pulls": 367, "cost": 844972, "trucks": 10 },
+      "top_30": { "pulls": 326, "cost": 746658, "trucks": 9 },
+      "median": { "pulls": 296, "cost": 674915, "trucks": 8 },
+      "average": { "pulls": 291.31, "cost": 665465.20, "trucks": 7.64 },
+      "bottom_30": { "pulls": 262, "cost": 595200, "trucks": 7 },
+      "bottom_10": { "pulls": 212, "cost": 478286, "trucks": 6 },
+      "min": { "pulls": 26, "cost": 37200, "trucks": 1 }
+    },
+    "5": {
+      "max": { "pulls": 502, "cost": 1166486, "trucks": 13 },
+      "top_10": { "pulls": 431, "cost": 991115, "trucks": 11 },
+      "top_30": { "pulls": 388, "cost": 890143, "trucks": 10 },
+      "median": { "pulls": 353, "cost": 807772, "trucks": 9 },
+      "average": { "pulls": 349.60, "cost": 798275.93, "trucks": 9.07 },
+      "bottom_30": { "pulls": 318, "cost": 722743, "trucks": 8 },
+      "bottom_10": { "pulls": 264, "cost": 595200, "trucks": 7 },
+      "min": { "pulls": 26, "cost": 34543, "trucks": 1 }
+    },
+    "6": {
+      "max": { "pulls": 588, "cost": 1363115, "trucks": 15 },
+      "top_10": { "pulls": 495, "cost": 1137258, "trucks": 13 },
+      "top_30": { "pulls": 448, "cost": 1025658, "trucks": 12 },
+      "median": { "pulls": 412, "cost": 940629, "trucks": 11 },
+      "average": { "pulls": 407.78, "cost": 930828.57, "trucks": 10.49 },
+      "bottom_30": { "pulls": 373, "cost": 847629, "trucks": 10 },
+      "bottom_10": { "pulls": 315, "cost": 709458, "trucks": 8 },
+      "min": { "pulls": 73, "cost": 140829, "trucks": 2 }
+    }
   }
 }
